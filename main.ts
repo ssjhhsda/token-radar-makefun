@@ -79,36 +79,7 @@ function main(): void {
 
   const requireMod = createRequire(import.meta.url);
   const RadarModel = requireMod(join(BOT_ROOT, 'dashboard', 'model.js'));
-  const defaultScaleMult = 1;
-  const { part, mcapPeers, livePeers, fittedModels, validation, rows } = RadarModel.runDoubleHoldoutSuite(snapshot, defaultScaleMult);
-
-  const excludedLedger = [
-    ...part.tokenPeers.map((tp: ProtocolRecord) => ({
-      slug: tp.slug, name: tp.name, lane: 'token_peer', category: tp.category || 'Uncategorized',
-      tvl_usd: tp.tvl_usd, mcap_usd: tp.mcap_usd,
-      detail: tp.symbol ? `Records token (${tp.symbol}${tp.mcap_usd ? ', MCap ' + RadarModel.fmtUsdShort(tp.mcap_usd) : ''})` : `Records token (${tp.gecko_id})`
-    })),
-    ...part.structuralExcluded.map((se: { protocol: ProtocolRecord; reason: string }) => ({
-      slug: se.protocol.slug, name: se.protocol.name, lane: 'structural_wrapper', category: se.protocol.category || 'Uncategorized',
-      tvl_usd: se.protocol.tvl_usd, mcap_usd: null, detail: se.reason
-    })),
-    ...part.parentLinkedExcluded.map((pe: { protocol: ProtocolRecord; reason: string }) => ({
-      slug: pe.protocol.slug, name: pe.protocol.name, lane: 'parent_linked', category: pe.protocol.category || 'Uncategorized',
-      tvl_usd: pe.protocol.tvl_usd, mcap_usd: null, detail: pe.reason
-    }))
-  ].sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
-
-  const watchCovered = snapshot.watchlist.filter((w) => rows.some((r: { slug: string }) => r.slug === w)).length;
-  const meta = {
-    as_of: snapshot.as_of, floor_usd: snapshot.floor_usd,
-    source_label: `DefiLlama sealed snapshot (${snapshot.as_of} UTC)`,
-    default_scale_mult: defaultScaleMult,
-    total_protocols: snapshot.protocols.length, total_accounted: rows.length + excludedLedger.length,
-    watchlist_total: snapshot.watchlist.length, watchlist_covered: watchCovered,
-    ranked_total: rows.length, ranked_watchlist: part.watchlistRows.length, ranked_early_radar: part.earlyRadarRows.length,
-    token_peers_total: part.tokenPeers.length, clean_mcap_peers: mcapPeers.length,
-    structural_excluded: part.structuralExcluded.length, parent_linked_excluded: part.parentLinkedExcluded.length
-  };
+  const { meta, fittedModels, validation, rows, livePeers, excludedLedger } = RadarModel.runDoubleHoldoutSuite(snapshot, 1);
 
   ensureDirReadable(outputDir);
 

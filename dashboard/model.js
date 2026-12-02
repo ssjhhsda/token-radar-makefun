@@ -15,7 +15,7 @@
  const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
  const recordsAnyToken = (p) => p.gecko_id !== null || p.symbol !== null || p.mcap_usd !== null;
  const avg = (a) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
- const rnd = (v, d = 3) => Number(v.toFixed(d)), catOf = (p) => p.category || 'Uncategorized';
+ const rnd = (v, d = 3) => Number(v.toFixed(d)), catOf = (p) => p.category || 'Uncategorized', cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
  function quantile(v, q) {
   if (!v.length) return 0;
@@ -252,8 +252,8 @@
   const totalCostUsd = rnd(c1 + c2 + c3 + c4 + c5 + c6 + c8, 2);
   const gasBridgeUsd = rnd(Math.min(totalCostUsd, c1 + c2 + c5 + br * 0.5 + gas * 4), 2), slippageCarryUsd = rnd(totalCostUsd - gasBridgeUsd, 2);
   const activeMinutes = 90 + maint * 12, activeHours = rnd(activeMinutes / 60, 1);
-  const netEvUsd = Math.round(grossEvUsd - totalCostUsd), netPerHrUsd = Math.round((grossEvUsd - totalCostUsd) / activeHours);
-  const verdict = netEvUsd >= 110 && netPerHrUsd >= 35 ? 'HIGH EV' : netEvUsd >= 35 && netPerHrUsd >= 12 ? 'SELECTIVE' : netEvUsd > 5 ? 'WATCH' : 'SKIP';
+  const netEvUsd = Math.round(grossEvUsd - totalCostUsd), netPerHrUsd = Math.round((grossEvUsd - totalCostUsd) / activeHours), flight = (inp.change_7d ?? 0) < -25;
+  const verdict = !flight && netEvUsd >= 110 && netPerHrUsd >= 35 ? 'HIGH EV' : !flight && netEvUsd >= 35 && netPerHrUsd >= 12 ? 'SELECTIVE' : netEvUsd > 5 ? 'WATCH' : 'SKIP';
 
   const core = Math.round(cap * 0.8), fc = (v) => v.toLocaleString('en-US');
   const g7 = inp.change_7d == null ? 'unreported 7d flow' : `${inp.change_7d >= 0 ? '+' : ''}${Number(inp.change_7d).toFixed(1)}% 7d TVL`;
@@ -273,10 +273,10 @@
  }
 
  function runHoldoutEval(rows, keyFn, wfRatio, fitFn, predFn, yFn, scoreFn) {
-  const sorted = rows.slice().sort((a, b) => keyFn(a).localeCompare(keyFn(b)) || a.tvl_usd - b.tvl_usd || a.slug.localeCompare(b.slug));
+  const sorted = rows.slice().sort((a, b) => cmp(keyFn(a), keyFn(b)) || a.tvl_usd - b.tvl_usd || cmp(a.slug, b.slug));
   const folds = Array.from({ length: 10 }, () => []);
   sorted.forEach((r, i) => folds[i % 10].push(r));
-  const dated = rows.filter((r) => r.listed_at !== null).sort((a, b) => a.listed_at.localeCompare(b.listed_at) || a.slug.localeCompare(b.slug));
+  const dated = rows.filter((r) => r.listed_at !== null).sort((a, b) => cmp(a.listed_at, b.listed_at) || cmp(a.slug, b.slug));
   const cut = Math.floor(dated.length * wfRatio), wfTrain = dated.slice(0, cut), wfTest = dated.slice(cut);
   return {
    wfTrain, wfTest,
@@ -324,7 +324,7 @@
   const pickComps = (t) => {
    let pool = mcapPeers.filter((x) => catOf(x) === catOf(t));
    if (pool.length < 4) pool = pool.concat(mcapPeers.filter((x) => x.sector === t.sector && x.category !== t.category));
-   return pool.sort((a, b) => Math.abs(Math.log(a.tvl_usd / t.tvl_usd)) - Math.abs(Math.log(b.tvl_usd / t.tvl_usd)) || a.slug.localeCompare(b.slug))
+   return pool.sort((a, b) => Math.abs(Math.log(a.tvl_usd / t.tvl_usd)) - Math.abs(Math.log(b.tvl_usd / t.tvl_usd)) || cmp(a.slug, b.slug))
     .slice(0, 4).map((c) => ({ slug: c.slug, name: c.name, symbol: c.symbol || c.gecko_id || 'TOKEN', category: catOf(c), tvl_usd: c.tvl_usd, mcap_usd: c.mcap_usd, multiple: rnd(c.mcap_usd / c.tvl_usd, 2) }));
   };
 
@@ -332,21 +332,33 @@
   const rows = [...part.watchlistRows.map((p) => [p, 'watchlist']), ...part.earlyRadarRows.map((p) => [p, 'early_radar'])].map(([p, lane]) => {
    const ep = enrich(p), vd = computeImpliedValuation(ep, vM), od = computeConditionalLaunchOdds(ep, oM), lo = rnd(od.launchOdds, 4);
    return { ep, lane, vd, lo, raw: Math.max(1000, Math.round(vd.ifLaunchedCap * lo)), factors: { baseMultipleLog: rnd(vd.intercept), sectorCatEbLog: rnd(vd.sectorCatEb), tvlScaleLog: rnd(vd.tvlScaleLog), growth7dLog: rnd(vd.growth7dLog), propensityLog: rnd(od.propensityLogEffect), ageSurvivalLog: rnd(od.ageSurvivalLogEffect) } };
-  }).sort((a, b) => b.raw - a.raw || b.ep.tvl_usd - a.ep.tvl_usd || a.ep.slug.localeCompare(b.ep.slug)).map((it, idx) => {
+  }).sort((a, b) => b.raw - a.raw || b.ep.tvl_usd - a.ep.tvl_usd || cmp(a.ep.slug, b.ep.slug)).map((it, idx) => {
    const tieDed = Math.max(0, it.raw - (prev - 1)), imp = Math.max(1, it.raw - tieDed);
    prev = imp;
    const { steps, ...econ } = computeFarmEconomics({ chains: it.ep.chains, category: catOf(it.ep), ageDays: it.ep.ageDays, change_7d: it.ep.change_7d, tvl_usd: it.ep.tvl_usd, launch_odds: it.lo, implied_value_usd: imp }, scaleMult);
    return { rank: idx + 1, slug: it.ep.slug, name: it.ep.name, lane: it.lane, category: catOf(it.ep), sector: it.ep.sector, chains: it.ep.chains, tvl_usd: it.ep.tvl_usd, anchor_tvl_usd: it.vd.anchorTvl7dAgo, change_7d: it.ep.change_7d, listed_at: it.ep.listed_at, age_days: it.ep.ageDays, if_launched_cap_usd: it.vd.ifLaunchedCap, cap_p25_usd: it.vd.capP25, cap_p75_usd: it.vd.capP75, launch_odds: it.lo, tie_deduction_usd: tieDed, implied_value_usd: imp, factors: it.factors, comparables: pickComps(it.ep), farm_econ: econ, farm_steps: steps };
   });
 
-  const livePeers = mcapPeers.slice().sort((a, b) => b.mcap_usd - a.mcap_usd || b.tvl_usd - a.tvl_usd).map((c) => ({ slug: c.slug, name: c.name, symbol: c.symbol || c.gecko_id || 'LIVE', category: catOf(c), chains: c.chains, tvl_usd: c.tvl_usd, change_7d: c.change_7d, mcap_usd: c.mcap_usd, multiple: rnd(c.mcap_usd / c.tvl_usd, 2) }));
+  const livePeers = mcapPeers.slice().sort((a, b) => b.mcap_usd - a.mcap_usd || b.tvl_usd - a.tvl_usd || cmp(a.slug, b.slug)).map((c) => ({ slug: c.slug, name: c.name, symbol: c.symbol || c.gecko_id || 'LIVE', category: catOf(c), chains: c.chains, tvl_usd: c.tvl_usd, change_7d: c.change_7d, mcap_usd: c.mcap_usd, multiple: rnd(c.mcap_usd / c.tvl_usd, 2) }));
+  const excludedLedger = [
+   ...part.tokenPeers.map((tp) => ({ slug: tp.slug, name: tp.name, lane: 'token_peer', category: catOf(tp), tvl_usd: tp.tvl_usd, mcap_usd: tp.mcap_usd, detail: tp.symbol ? `Records token (${tp.symbol}${tp.mcap_usd ? ', MCap ' + fmtUsdShort(tp.mcap_usd) : ''})` : `Records token (${tp.gecko_id})` })),
+   ...part.structuralExcluded.map((se) => ({ slug: se.protocol.slug, name: se.protocol.name, lane: 'structural_wrapper', category: catOf(se.protocol), tvl_usd: se.protocol.tvl_usd, mcap_usd: null, detail: se.reason })),
+   ...part.parentLinkedExcluded.map((pe) => ({ slug: pe.protocol.slug, name: pe.protocol.name, lane: 'parent_linked', category: catOf(pe.protocol), tvl_usd: pe.protocol.tvl_usd, mcap_usd: null, detail: pe.reason }))
+  ].sort((a, b) => b.tvl_usd - a.tvl_usd || cmp(a.slug, b.slug));
+  const meta = {
+   as_of: snap.as_of, floor_usd: snap.floor_usd, source_label: `DefiLlama sealed snapshot (${snap.as_of} UTC)`, default_scale_mult: scaleMult,
+   total_protocols: snap.protocols.length, total_accounted: rows.length + excludedLedger.length,
+   watchlist_total: snap.watchlist.length, watchlist_covered: snap.watchlist.filter((w) => rows.some((r) => r.slug === w)).length,
+   ranked_total: rows.length, ranked_watchlist: part.watchlistRows.length, ranked_early_radar: part.earlyRadarRows.length,
+   token_peers_total: part.tokenPeers.length, clean_mcap_peers: mcapPeers.length, structural_excluded: part.structuralExcluded.length, parent_linked_excluded: part.parentLinkedExcluded.length
+  };
   const cov = oofRes.filter((e) => e >= q25 && e <= q75).length;
 
   return {
-   part, mcapPeers, livePeers, rows, fittedModels: { valuation: vM, odds: oM },
+   meta, part, mcapPeers, livePeers, excludedLedger, rows, fittedModels: { valuation: vM, odds: oM },
    validation: {
-    valuation: { peerCount: mcapPeers.length, wfTrainCount: valR.wfTrain.length, wfTestCount: valR.wfTest.length, wfCutoffDate: valR.wfTrain.at(-1)?.listed_at || null, acceptedTerms: vSeq.acc, ablationSteps: vSeq.steps, finalMetrics: { cv: vSeq.best.cv, wf: vSeq.best.wf }, oofIqrCoveragePct: rnd((cov / Math.max(1, oofRes.length)) * 100, 1), q25Multiplier: rnd(Math.exp(q25), 2), q75Multiplier: rnd(Math.exp(q75), 2), intercept: rnd(vM.intercept), beta: vM.beta.map((b) => rnd(b)), linTerms: vM.linTerms },
-    odds: { universeCount: nw.length, wfTrainCount: oddsR.wfTrain.length, wfTestCount: oddsR.wfTest.length, acceptedTerms: oSeq.acc, ablationSteps: oSeq.steps, finalMetrics: { cv: oSeq.best.cv, wf: oSeq.best.wf }, calibrationBins: bins, params: { a0: rnd(oM.a0), bTvl: rnd(oM.bTvl), c0: rnd(oM.c0), cAge: rnd(oM.cAge) } }
+    valuation: { peerCount: mcapPeers.length, wfTrainCount: valR.wfTrain.length, wfTestCount: valR.wfTest.length, wfCutoffDate: valR.wfTrain.at(-1)?.listed_at || null, acceptedTerms: vSeq.acc, ablationSteps: vSeq.steps, finalMetrics: { cv: vSeq.best.cv, wf: vSeq.best.wf }, oofIqrCoveragePct: rnd((cov / Math.max(1, oofRes.length)) * 100, 1), q25Multiplier: rnd(Math.exp(q25), 2), q75Multiplier: rnd(Math.exp(q75), 2), intercept: rnd(vM.intercept), meanLogT0: rnd(vM.mT0), beta: vM.beta.map((b) => rnd(b)), linTerms: vM.linTerms },
+    odds: { universeCount: nw.length, wfTrainCount: oddsR.wfTrain.length, wfTestCount: oddsR.wfTest.length, acceptedTerms: oSeq.acc, ablationSteps: oSeq.steps, finalMetrics: { cv: oSeq.best.cv, wf: oSeq.best.wf }, calibrationBins: bins, params: { a0: rnd(oM.a0), bTvl: rnd(oM.bTvl), c0: rnd(oM.c0), cAge: rnd(oM.cAge), mT: rnd(oM.mT), mA: rnd(oM.mA) } }
    }
   };
  }
