@@ -119,12 +119,12 @@
    return txt(6, y + 9, esc(lbl), 10, '#3d4856') + rect((v >= 0 ? 210 : 210 - w).toFixed(1), y + 1, w.toFixed(1), 9, v >= 0 ? '#086643' : '#9e2a2b', 1.5) + txt(379, y + 9, `${v >= 0 ? '+' : ''}${v.toFixed(2)} (${ex(v)})`, 9.5, '#111822', ' class="mono" text-anchor="end"');
   }).join('') + `</svg>`;
 
-  const maxB = Math.max(10, e.grossEvUsd, e.totalCostUsd, Math.abs(e.netEvUsd)), bw = (v) => Math.round((v / maxB) * 95);
+  const maxB = Math.max(10, e.grossEvUsd, e.totalCostUsd, Math.abs(e.netEvUsd)), bw = (v) => Math.round((v / maxB) * 86);
   const wG = bw(e.grossEvUsd), wC = bw(e.totalCostUsd), wN = bw(Math.abs(e.netEvUsd)), nC = e.netEvUsd >= 0 ? '#086643' : '#9e2a2b';
-  const svgWf = `<svg viewBox="0 0 365 50" class="svg-box" style="height:50px;margin-bottom:4px">` +
-   txt(6, 14, 'Gross EV', 9.6, '#3d4856') + rect(72, 6, wG, 8.5, '#1849a9', 1.5) + txt(77 + wG, 14, '$' + e.grossEvUsd, 9.6, '#111822', ' class="mono"') +
-   txt(6, 29, 'Steps 1-8', 9.6, '#3d4856') + rect(72, 21, wC, 8.5, '#9e2a2b', 1.5) + txt(77 + wC, 29, `-$${e.totalCostUsd.toFixed(2)} ($${e.gasBridgeUsd.toFixed(2)} gas + $${e.slippageCarryUsd.toFixed(2)} slip/carry)`, 9.1, '#9e2a2b', ' class="mono"') +
-   txt(6, 44, 'Net Farm EV', 9.6, '#111822', ' font-weight="bold"') + rect(72, 36, wN, 8.5, nC, 1.5) + txt(77 + wN, 44, `${sgn(e.netEvUsd)} (${hr(e.netPerHrUsd)} · ${e.horizonWeeks}w / ${e.activeHours.toFixed(1)}h)`, 9.5, nC, ' font-weight="bold" class="mono"') + `</svg>`;
+  const svgWf = `<svg viewBox="0 0 385 50" class="svg-box" style="height:50px;margin-bottom:4px">` +
+   txt(6, 14, 'Gross Airdrop EV', 9.2, '#3d4856') + rect(96, 6, wG, 8.5, '#1849a9', 1.5) + txt(101 + wG, 14, '$' + e.grossEvUsd, 9.4, '#111822', ' class="mono"') +
+   txt(6, 29, 'Steps 1-8 Costs', 9.2, '#3d4856') + rect(96, 21, wC, 8.5, '#9e2a2b', 1.5) + txt(101 + wC, 29, `-$${e.totalCostUsd.toFixed(2)} ($${e.gasBridgeUsd.toFixed(2)} gas + $${e.slippageCarryUsd.toFixed(2)} carry)`, 8.8, '#9e2a2b', ' class="mono"') +
+   txt(6, 44, 'Net Farm EV', 9.2, '#111822', ' font-weight="bold"') + rect(96, 36, wN, 8.5, nC, 1.5) + txt(101 + wN, 44, `${sgn(e.netEvUsd)} (${hr(e.netPerHrUsd)} · ${e.horizonWeeks}w / ${e.activeHours.toFixed(1)}h)`, 9.2, nC, ' font-weight="bold" class="mono"') + `</svg>`;
 
   const stat = (l, v1, v2, c) => `<div class="d-stat"><div><span>${l}</span> <strong>${v1}</strong></div><span${c ? ` class="${c}"` : ''}>${v2}</span></div>`;
   const stepLi = (s) => { const k = s.match(/^(.*?)\s+Cost:\s+(.*?)\.\s+Time:\s+(.*?)\.$/); return k ? `<li><span>${esc(k[1])}</span><div class="step-meta"><span class="s-cost">Cost: ${esc(k[2])}</span><span class="s-time">Time: ${esc(k[3])}</span></div></li>` : `<li><span>${esc(s)}</span></li>`; };
@@ -140,32 +140,32 @@
   $('closeDrawerBtn').onclick = () => { S.slug = null; renderBoard(); };
  }
 
+ const peerTbl = (ps, n) => tbl('ab-table', ['Protocol', 'Sym', 'Category', '#TVL', '#MCap', '#Mult'], ps.slice(0, n).map((p) => tr([`<strong>${esc(p.name)}</strong>`, ['mono', esc(p.symbol)], esc(p.category), ['num', usd(p.tvl_usd)], ['num', usd(p.mcap_usd)], ['num', p.multiple.toFixed(2) + 'x']])).join(''));
+
  function renderLiveView() {
-  const peers = D.livePeers || [];
-  $('liveView').innerHTML = `<div class="audit-card"><h2>Live-Token Peer Reference Set (N=${peers.length} Non-Custodial MCap Peers)</h2><p class="audit-sub">Protocols recording a live token in <code>snapshot.json</code> are set aside from the board and used solely to calibrate peer multiples.</p>` +
-   tbl('ab-table', ['Protocol', 'Symbol', 'Category', 'Chains', '#Snapshot TVL', '#7d Flow', '#Recorded MCap', '#MCap / TVL'],
-    peers.slice(0, 30).map((p) => tr([`<strong>${esc(p.name)}</strong>`, ['mono', esc(p.symbol)], esc(p.category), ['p-sub', esc(p.chains.slice(0, 3).join(', '))], ['num', usd(p.tvl_usd)], ['num ' + ((p.change_7d ?? 0) >= 0 ? 'pos' : 'neg'), pct(p.change_7d)], ['num', usd(p.mcap_usd)], ['num', p.multiple.toFixed(2) + 'x']])).join('')) + `</div>`;
+  const ps = D.livePeers || [];
+  $('liveView').innerHTML = `<div class="audit-card"><h2>Live-Token Peer Reference Set (N=${ps.length} Non-Custodial MCap Peers)</h2><p class="audit-sub">Protocols recording a live token in <code>snapshot.json</code> are separated from the pre-token board and used solely to calibrate peer multiples.</p>${peerTbl(ps, 30)}</div>`;
  }
 
  function renderAuditView() {
   const bins = odds.calibrationBins, st = (s) => `<span class="${s[0] === 'K' || s[0] === 'B' ? 'st-kept' : s[0] === 'R' ? 'st-rej' : 'st-drop'}">${esc(s)}</span>`;
   const cPt = (k) => bins.map((b, i) => `${52 + i * 82},${(88 - (b[k] / 100) * 66).toFixed(1)}`).join(' ');
-  const calSvg = `<svg viewBox="0 0 430 106" class="svg-box" style="height:106px;margin-top:6px">` + txt(10, 13, '5-Quintile Out-of-Fold Calibration (Dashed = Predicted · Solid = Observed)', 8.6, '#667282') +
+  const calSvg = `<svg viewBox="0 0 430 102" class="svg-box" style="height:102px;margin-top:4px">` + txt(10, 13, '5-Quintile Out-of-Fold Calibration (Dashed = Predicted · Solid = Observed)', 8.6, '#667282') +
    `<polyline fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3" points="${cPt('predictedPct')}"/><polyline fill="none" stroke="#0d6e66" stroke-width="2" points="${cPt('observedPct')}"/>` +
-   bins.map((b, i) => { const cx = 52 + i * 82, cy = Number((88 - (b.observedPct / 100) * 66).toFixed(1)); return `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#0d6e66"/>` + txt(cx, cy - 6, `${b.predictedPct}%-&gt;${b.observedPct}%`, 7.8, '#111822', ' class="mono" text-anchor="middle"') + txt(cx, 101, `Q${b.bin} (n=${b.n})`, 7.8, '#667282', ' class="mono" text-anchor="middle"'); }).join('') + `</svg>`;
+   bins.map((b, i) => { const cx = 52 + i * 82, cy = Number((88 - (b.observedPct / 100) * 66).toFixed(1)); return `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#0d6e66"/>` + txt(cx, cy - 6, `${b.predictedPct}%-&gt;${b.observedPct}%`, 7.8, '#111822', ' class="mono" text-anchor="middle"') + txt(cx, 99, `Q${b.bin} (n=${b.n})`, 7.8, '#667282', ' class="mono" text-anchor="middle"'); }).join('') + `</svg>`;
   const q = S.aQ.trim().toLowerCase(), ledger = D.excludedLedger.filter((x) => (S.aLane === 'all' || x.lane === S.aLane) && (!q || `${x.name} ${x.slug} ${x.category} ${x.detail}`.toLowerCase().includes(q)));
 
   $('auditView').innerHTML =
-   `<div class="audit-grid"><div class="audit-card"><h2>1. Peer Valuation — Double Held-Out Ablation (N=${val.peerCount} Non-Custodial MCap Peers)</h2><p class="audit-sub">Huber-Ridge + Sector/Category EB on anchor TVL + 7d impulse. Kept only if improving both 10-fold CV and walk-forward (&lt;= ${esc(val.wfCutoffDate)}, ${val.wfTrainCount}-&gt;${val.wfTestCount}).</p>` +
+   `<div class="audit-grid"><div class="audit-card"><h2>1. Peer Valuation — Double Held-Out Ablation (N=${val.peerCount} MCap Peers)</h2><p class="audit-sub">Huber-Ridge + Sector/Cat EB on anchor TVL + 7d impulse. Kept only if improving both 10F CV and walk-forward (&lt;= ${esc(val.wfCutoffDate)}, ${val.wfTrainCount}-&gt;${val.wfTestCount}).</p>` +
    tbl('ab-table', ['Candidate Term', '#10F Miss', '#10F MAE', '#WF Miss', '#WF MAE', 'Gate Decision'], val.ablationSteps.map((s) => tr([esc(s.label), ['num', 'x' + s.cv.missFactor.toFixed(2)], ['num', s.cv.mae.toFixed(3)], ['num', 'x' + s.wf.missFactor.toFixed(2)], ['num', s.wf.mae.toFixed(3)], st(s.status)])).join('')) +
-   `<div class="p-sub" style="margin-top:5px">Fitted: intercept=${val.intercept}, ${val.linTerms.map((t, i) => `${t}=${val.beta[i]}`).join(', ')}, meanLogT0=${val.meanLogT0} · OOF P25–P75: ${val.q25Multiplier}x–${val.q75Multiplier}x (IQR ${val.oofIqrCoveragePct}%).</div></div>` +
-   `<div class="audit-card"><h2>2. Separable Cure-Rate Survival Model (N=${odds.universeCount} Non-Wrapper Protocols)</h2><p class="audit-sub"><code>P(hasToken) = &pi;(Cat EB, ln TVL) &times; F(ln Age)</code> tested 10-fold and older-&gt;newer (${odds.wfTrainCount}-&gt;${odds.wfTestCount}). Posterior odds at age <em>t</em>: <code>&pi;(1-F)/(1-&pi;F)</code>.</p>` +
+   `<div class="p-sub" style="margin-top:4px">Fitted: b0=${val.intercept}, ${val.linTerms.map((t, i) => `${t}=${val.beta[i]}`).join(', ')}, mT0=${val.meanLogT0} · P25–P75: ${val.q25Multiplier}x–${val.q75Multiplier}x (IQR ${val.oofIqrCoveragePct}%).</div></div>` +
+   `<div class="audit-card"><h2>2. Cure-Rate Survival Model (N=${odds.universeCount} Non-Wrapper Protocols)</h2><p class="audit-sub"><code>P(hasToken) = &pi;(Cat EB, ln TVL) &times; F(ln Age)</code> tested 10F CV and older-&gt;newer (${odds.wfTrainCount}-&gt;${odds.wfTestCount}). Posterior odds at age <em>t</em>: <code>&pi;(1-F)/(1-&pi;F)</code>.</p>` +
    tbl('ab-table', ['Candidate Term', '#10F Brier', '#10F LogLoss', '#WF Brier', 'Gate Decision'], odds.ablationSteps.map((s) => tr([esc(s.label), ['num', s.cv.brier.toFixed(4)], ['num', s.cv.logLoss.toFixed(4)], ['num', s.wf.brier.toFixed(4)], st(s.status)])).join('')) +
-   `<div class="p-sub" style="margin-top:4px">Fitted: a0=${odds.params.a0}, bTvl=${odds.params.bTvl} (mT=${odds.params.mT}), c0=${odds.params.c0}, cAge=${odds.params.cAge} (mA=${odds.params.mA}).</div>${calSvg}</div></div>` +
-   `<div class="audit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><div><h2>3. Complete 758-Protocol Universe Accounting Ledger</h2><p class="audit-sub" style="margin:0">Every protocol in <code>snapshot.json</code> accounted for: <strong>${m.ranked_total}</strong> Record No Token (${m.ranked_watchlist} Watchlist + ${m.ranked_early_radar} Early) + <strong>${D.excludedLedger.length}</strong> Set-Aside = <strong>${m.total_accounted}/${m.total_protocols}</strong>.</p></div><div class="pill-group" id="auditLanePills">` +
-   [['all', `All Set-Aside (${D.excludedLedger.length})`], ['token_peer', `Token Peers (${m.token_peers_total})`], ['structural_wrapper', `Wrappers/Bridges/CEX (${m.structural_excluded})`], ['parent_linked', `Parent Sub-Pools (${m.parent_linked_excluded})`]].map(([k, l]) => `<button class="pill ${S.aLane === k ? 'active' : ''}" data-alane="${k}">${l}</button>`).join('') +
-   `<input type="search" id="auditSearchInput" value="${esc(S.aQ)}" placeholder="Search ${D.excludedLedger.length} set-aside rows…" style="width:185px;padding:3px 7px;border:1px solid #dbd6ca;border-radius:4px"></div></div>` +
-   tbl('ab-table', ['Protocol', 'Slug', 'Set-Aside Lane', 'Category', '#Snapshot TVL', 'Audit Classification Basis'], ledger.slice(0, 14).map((x) => tr([`<strong>${esc(x.name)}</strong>`, ['mono', esc(x.slug)], ['mono', esc(x.lane)], esc(x.category), ['num', usd(x.tvl_usd)], esc(x.detail)])).join('')) + `</div>`;
+   `<div class="p-sub" style="margin-top:3px">Fitted: a0=${odds.params.a0}, bTvl=${odds.params.bTvl} (mT=${odds.params.mT}), c0=${odds.params.c0}, cAge=${odds.params.cAge} (mA=${odds.params.mA}).</div>${calSvg}</div></div>` +
+   `<div class="audit-grid"><div class="audit-card"><h2>3. Separated Live-Token Peer Set (N=${D.livePeers.length} Calibrated MCap Peers)</h2><p class="audit-sub">Protocols whose token already trades in <code>snapshot.json</code> are excluded from ranking and anchor the Empirical-Bayes multiples.</p>${peerTbl(D.livePeers, 11)}</div>` +
+   `<div class="audit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px"><div><h2>4. 758-Protocol Universe Accounting (${m.total_accounted}/${m.total_protocols})</h2><p class="audit-sub" style="margin:0"><strong>${m.ranked_total}</strong> No-Token Ranked (${m.ranked_watchlist} Watchlist + ${m.ranked_early_radar} Early) + <strong>${D.excludedLedger.length}</strong> Set-Aside.</p></div><input type="search" id="auditSearchInput" value="${esc(S.aQ)}" placeholder="Filter ledger…" style="width:125px;padding:2.5px 6px;border:1px solid #dbd6ca;border-radius:4px"></div>` +
+   `<div class="pill-group" id="auditLanePills" style="margin-bottom:4px">` + [['all', `All (${D.excludedLedger.length})`], ['token_peer', `Live Token (${m.token_peers_total})`], ['structural_wrapper', `Wrappers/CEX (${m.structural_excluded})`], ['parent_linked', `Sub-Pools (${m.parent_linked_excluded})`]].map(([k, l]) => `<button class="pill ${S.aLane === k ? 'active' : ''}" data-alane="${k}">${l}</button>`).join('') + `</div>` +
+   tbl('ab-table', ['Protocol', 'Set-Aside Lane', '#TVL', 'Classification Basis'], ledger.slice(0, 10).map((x) => tr([`<strong>${esc(x.name)}</strong>`, ['mono', esc(x.lane)], ['num', usd(x.tvl_usd)], esc(x.detail)])).join('')) + `</div></div>`;
 
   qsa('#auditLanePills .pill').forEach((b) => { b.onclick = () => { S.aLane = b.dataset.alane; renderAuditView(); }; });
   $('auditSearchInput').oninput = (ev) => { S.aQ = ev.target.value; renderAuditView(); };
@@ -185,7 +185,7 @@
   Object.assign(S, { tab: 'board', lane: 'all', verdict: 'all', cat: 'all', chain: 'all', flow: 'all', minTvl: 0, q: '', sort: 'rank', dir: 'asc', slug: null });
   if (h === 'audit' || h === 'live') S.tab = h;
   else if (h.startsWith('detail=')) S.slug = decodeURIComponent(h.slice(7));
-  else if (h === 'filtered') Object.assign(S, { verdict: 'HIGH EV', flow: 'pos', sort: 'net_per_hr_usd', dir: 'desc' });
+  else if (h === 'filtered') Object.assign(S, { verdict: 'HIGH EV', chain: 'L2', sort: 'net_per_hr_usd', dir: 'desc' });
  }
 
  const cats = new Map();
