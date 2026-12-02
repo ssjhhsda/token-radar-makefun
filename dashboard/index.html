@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — Double-Validated Pre-Token Valuation &amp; Costed Farm Terminal</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-main">
+    <div class="brand-block">
+      <span class="brand-tag">QUANTITATIVE LAUNCH RADAR</span>
+      <h1>Pre-Token Protocol Valuation &amp; Costed Farm Desk</h1>
+      <p id="metaSubtitle" class="brand-sub">Loading frozen DefiLlama protocol snapshot…</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="cap-group" role="group" aria-label="Simulated farming capital">
+        <span class="cap-label">FARM CAPITAL</span>
+        <button type="button" class="cap-btn" data-cap="1000">$1K</button><button type="button" class="cap-btn active" data-cap="5000">$5K</button><button type="button" class="cap-btn" data-cap="15000">$15K</button><button type="button" class="cap-btn" data-cap="50000">$50K</button>
+      </div>
+      <nav class="view-tabs" aria-label="Primary view">
+        <button type="button" class="tab-btn active" id="tabBoard" data-tab="board">Radar Board</button><button type="button" class="tab-btn" id="tabAudit" data-tab="audit">Model Proof &amp; 758 Audit</button>
+      </nav>
+    </div>
+  </div>
+  <div id="integrityStrip" class="integrity-strip" aria-live="polite"></div>
+</header>
+<main class="shell">
+  <section id="kpiDeck" class="kpi-deck" aria-label="Model and universe summary"></section>
+  <section id="boardView" class="view-section">
+    <div class="filter-bar">
+      <div class="pill-group" id="lanePills" role="group" aria-label="Protocol queue">
+        <button type="button" class="pill active" data-lane="all">All</button><button type="button" class="pill" data-lane="watchlist">Watchlist</button><button type="button" class="pill" data-lane="early_radar">Early (&lt;$50M)</button>
+      </div>
+      <div class="pill-group" id="verdictPills" role="group" aria-label="Farm verdict">
+        <button type="button" class="pill active" data-verdict="all">Any Verdict</button><button type="button" class="pill" data-verdict="HIGH EV">High EV</button><button type="button" class="pill" data-verdict="SELECTIVE">Selective</button><button type="button" class="pill" data-verdict="WATCH">Watch</button><button type="button" class="pill" data-verdict="SKIP">Skip</button>
+      </div>
+      <div class="select-group">
+        <select id="catFilter" aria-label="Filter by category"><option value="all">All Categories</option></select>
+        <select id="chainFilter" aria-label="Filter by chain tier">
+          <option value="all">All Chains</option>
+          <option value="L2">L2 Rollups</option>
+          <option value="Alt-L1">Fast Alt-L1</option>
+          <option value="Ethereum L1">Ethereum L1</option>
+        </select>
+        <select id="tvlFilter" aria-label="Minimum TVL">
+          <option value="0">TVL &gt;= $5M</option>
+          <option value="20000000">TVL &gt;= $20M</option>
+          <option value="50000000">TVL &gt;= $50M</option>
+          <option value="200000000">TVL &gt;= $200M</option>
+        </select>
+        <input type="search" id="searchInput" placeholder="Filter name, slug, chain…" aria-label="Search protocols">
+        <button type="button" id="resetBtn" class="reset-btn" hidden>Reset</button>
+      </div>
+    </div>
+    <div id="filterBanner" class="filter-banner" hidden></div>
+    <div id="workspace" class="workspace">
+      <div class="table-card">
+        <table class="radar-table">
+          <thead>
+            <tr>
+              <th data-sort="rank" class="num sorted-asc">#</th>
+              <th data-sort="name">Protocol / Route</th>
+              <th data-sort="category" class="col-opt">Queue &amp; Category</th>
+              <th data-sort="tvl_usd" class="num">TVL &amp; 7d</th>
+              <th data-sort="age_days" class="num col-opt">No-Token Age</th>
+              <th data-sort="if_launched_cap_usd" class="num col-opt">Peer Cap [P25–P75]</th>
+              <th data-sort="launch_odds" class="num">Odds</th>
+              <th data-sort="implied_value_usd" class="num">Implied Value</th>
+              <th data-sort="net_per_hr_usd" class="num">Net $/hr</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+      <aside id="detailDrawer" class="detail-drawer" hidden aria-label="Protocol deep dive"></aside>
+    </div>
+  </section>
+  <section id="auditView" class="view-section" hidden></section>
+</main>
+<script src="../data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
