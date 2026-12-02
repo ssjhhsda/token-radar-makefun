@@ -9,68 +9,39 @@
 <body>
 <header class="topbar">
 <div class="topbar-main">
-<div class="brand-block">
-<span class="brand-tag">QUANTITATIVE PRE-TOKEN RADAR · DEFILLAMA SEALED SNAPSHOT</span>
-<h1>Pre-Token Launch Valuation &amp; Costed Farm Desk</h1>
-<p id="metaSubtitle" class="brand-sub">Loading sealed snapshot…</p>
-</div>
+<div class="brand-block"><span class="brand-tag">QUANTITATIVE PRE-TOKEN RADAR · DEFILLAMA SEALED SNAPSHOT</span><h1>Pre-Token Launch Valuation &amp; Costed Farm Desk</h1><p id="metaSubtitle" class="brand-sub"></p></div>
 <div class="topbar-actions">
-<div class="cap-group" role="group">
-<span class="cap-label">CAPITAL</span>
-<button type="button" class="cap-btn" data-cap="1000">$1K</button><button type="button" class="cap-btn active" data-cap="5000">$5K</button><button type="button" class="cap-btn" data-cap="15000">$15K</button><button type="button" class="cap-btn" data-cap="50000">$50K</button>
-</div>
-<nav class="view-tabs">
-<button type="button" class="tab-btn active" id="tabBoard" data-tab="board">Pre-Token Board</button><button type="button" class="tab-btn" id="tabLive" data-tab="live">Live Token Peers</button><button type="button" class="tab-btn" id="tabAudit" data-tab="audit">Model Proof &amp; 758 Ledger</button>
-</nav>
+<div class="cap-group"><span class="cap-label">PORTFOLIO</span><button class="cap-btn" data-scale="0.5">0.5x</button><button class="cap-btn active" data-scale="1">1x Plan</button><button class="cap-btn" data-scale="2">2x</button><button class="cap-btn" data-scale="5">5x</button></div>
+<nav class="view-tabs"><button class="tab-btn active" id="tabBoard" data-tab="board">Pre-Token Board</button><button class="tab-btn" id="tabLive" data-tab="live">Live Token Peers</button><button class="tab-btn" id="tabAudit" data-tab="audit">Model Proof &amp; 758 Ledger</button></nav>
 </div>
 </div>
 <div id="integrityStrip" class="integrity-strip"></div>
 </header>
 <main class="shell">
 <section id="kpiDeck" class="kpi-deck"></section>
-<section id="boardView" class="view-section">
+<section id="boardView">
 <div class="filter-bar">
-<div class="pill-group" id="lanePills">
-<button type="button" class="pill active" data-lane="all">All (175)</button><button type="button" class="pill" data-lane="watchlist">Watchlist (40)</button><button type="button" class="pill" data-lane="early_radar">Early (&lt;$50M)</button>
-</div>
-<div class="pill-group" id="verdictPills">
-<button type="button" class="pill active" data-verdict="all">Any Verdict</button><button type="button" class="pill" data-verdict="HIGH EV">High EV</button><button type="button" class="pill" data-verdict="SELECTIVE">Selective</button><button type="button" class="pill" data-verdict="WATCH">Watch</button><button type="button" class="pill" data-verdict="SKIP">Skip</button>
-</div>
+<div class="pill-group" id="lanePills"><button class="pill active" id="pillAll" data-lane="all">All</button><button class="pill" id="pillWatch" data-lane="watchlist">Watchlist</button><button class="pill" id="pillEarly" data-lane="early_radar">Early</button></div>
+<div class="pill-group" id="verdictPills"><button class="pill active" data-verdict="all">Any Verdict</button><button class="pill" data-verdict="HIGH EV">High EV</button><button class="pill" data-verdict="SELECTIVE">Selective</button><button class="pill" data-verdict="WATCH">Watch</button><button class="pill" data-verdict="SKIP">Skip</button></div>
 <div class="select-group">
-<select id="catFilter"><option value="all">All Categories</option></select>
+<select id="catFilter"></select>
 <select id="chainFilter"><option value="all">All Chains</option><option value="L2">L2 Rollups</option><option value="Alt-L1">Fast Alt-L1</option><option value="Ethereum L1">Ethereum L1</option></select>
 <select id="tvlFilter"><option value="0">TVL &gt;= $5M</option><option value="20000000">TVL &gt;= $20M</option><option value="50000000">TVL &gt;= $50M</option><option value="200000000">TVL &gt;= $200M</option></select>
 <input type="search" id="searchInput" placeholder="Search name, slug, chain…">
-<button type="button" id="resetBtn" class="reset-btn" hidden>Reset</button>
+<button id="resetBtn" class="reset-btn" hidden>Reset</button>
 </div>
 </div>
 <div id="filterBanner" class="filter-banner" hidden></div>
 <div id="workspace" class="workspace">
-<div class="table-card">
-<table class="radar-table">
-<thead><tr>
-<th data-sort="rank" class="num sorted-asc">#</th>
-<th data-sort="name">Protocol / Route</th>
-<th data-sort="category" class="col-opt">Queue &amp; Category</th>
-<th data-sort="tvl_usd" class="num">TVL &amp; 7d</th>
-<th data-sort="age_days" class="num col-opt">No-Token Age</th>
-<th data-sort="if_launched_cap_usd" class="num col-opt">Peer Cap [P25–P75]</th>
-<th data-sort="launch_odds" class="num">Odds</th>
-<th data-sort="implied_value_usd" class="num">Implied Value</th>
-<th data-sort="net_per_hr_usd" class="num">Net $/hr</th>
-<th>Verdict</th>
-</tr></thead>
-<tbody id="boardBody"></tbody>
-</table>
-</div>
+<div class="table-card"><table class="radar-table"><thead><tr>
+<th data-sort="rank" class="num sorted-asc">#</th><th data-sort="name">Protocol / Route</th><th data-sort="category" class="col-opt">Queue &amp; Category</th><th data-sort="tvl_usd" class="num">TVL &amp; 7d</th><th data-sort="age_days" class="num col-opt">No-Token Age</th><th data-sort="if_launched_cap_usd" class="num col-opt">Peer Cap [P25–P75]</th><th data-sort="launch_odds" class="num">Odds</th><th data-sort="implied_value_usd" class="num">Implied Value</th><th data-sort="net_per_hr_usd" class="num">Net $/hr (Plan)</th><th>Verdict</th>
+</tr></thead><tbody id="boardBody"></tbody></table></div>
 <aside id="detailDrawer" class="detail-drawer" hidden></aside>
 </div>
 </section>
-<section id="liveView" class="view-section" hidden></section>
-<section id="auditView" class="view-section" hidden></section>
+<section id="liveView" hidden></section>
+<section id="auditView" hidden></section>
 </main>
-<script src="../data.js"></script>
-<script src="model.js"></script>
-<script src="app.js"></script>
+<script src="../data.js"></script><script src="model.js"></script><script src="app.js"></script>
 </body>
 </html>
